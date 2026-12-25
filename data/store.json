@@ -1,0 +1,107 @@
+{
+  "users": [
+    {
+      "id": "b12fc825-7230-451d-8733-9cd9301295b6",
+      "email": "operator@aegis.local",
+      "name": "Operator",
+      "passwordHash": "$2b$12$i.0tlms2cloz1ipdFYETdud3PpU6NWszkF7juMYUJimltehlyCffS",
+      "createdAt": "2026-12-25T16:22:53.334Z"
+    }
+  ],
+  "invoices": [
+    {
+      "id": "INV-2026-0018",
+      "supplier": "Northstar Systems Ltd",
+      "amount": "€24,680.00",
+      "due": "18 Jan 2027",
+      "beneficiary": "Northstar Systems Ltd",
+      "status": "Processed",
+      "confidence": "98%",
+      "filename": "northstar-invoice.pdf",
+      "warnings": [],
+      "createdAt": "2026-12-25T14:32:00.000Z",
+      "updatedAt": "2026-12-25T14:32:00.000Z"
+    },
+    {
+      "id": "INV-2026-0017",
+      "supplier": "Asteria Cloud Services",
+      "amount": "€8,420.50",
+      "due": "09 Jan 2027",
+      "beneficiary": null,
+      "status": "Processing",
+      "confidence": "Pending",
+      "filename": "asteria-invoice.pdf",
+      "warnings": [
+        "Beneficiary is not available yet"
+      ],
+      "createdAt": "2026-12-25T14:18:00.000Z",
+      "updatedAt": "2026-12-25T14:18:00.000Z"
+    },
+    {
+      "id": "INV-2026-0016",
+      "supplier": "Meridian Components",
+      "amount": "€12,105.00",
+      "due": "03 Jan 2027",
+      "beneficiary": "Meridian Components",
+      "status": "Needs review",
+      "confidence": "71%",
+      "filename": "meridian-invoice.pdf",
+      "warnings": [
+        "Conflicting due date values detected"
+      ],
+      "createdAt": "2026-12-25T13:56:00.000Z",
+      "updatedAt": "2026-12-25T13:56:00.000Z"
+    },
+    {
+      "id": "INV-2026-0015",
+      "supplier": "Helix Logistics",
+      "amount": "€4,920.00",
+      "due": "28 Dec 2026",
+      "beneficiary": null,
+      "status": "Failed",
+      "confidence": "—",
+      "filename": "helix-attachment.bin",
+      "warnings": [
+        "Unsupported attachment format"
+      ],
+      "createdAt": "2026-12-25T13:20:00.000Z",
+      "updatedAt": "2026-12-25T13:20:00.000Z"
+    }
+  ],
+  "activities": [
+    {
+      "time": "2026-12-25T14:32:00.000Z",
+      "event": "Extraction completed",
+      "detail": "INV-2026-0018 · 98% confidence",
+      "kind": "success"
+    },
+    {
+      "time": "2026-12-25T14:18:00.000Z",
+      "event": "Agent processing started",
+      "detail": "INV-2026-0017 · awaiting result",
+      "kind": "pending"
+    },
+    {
+      "time": "2026-12-25T13:56:00.000Z",
+      "event": "Review required",
+      "detail": "INV-2026-0016 · conflicting due date",
+      "kind": "warning"
+    },
+    {
+      "time": "2026-12-25T13:20:00.000Z",
+      "event": "Processing failed",
+      "detail": "INV-2026-0015 · unsupported attachment",
+      "kind": "error"
+    },
+    {
+      "time": "2026-12-25T12:44:00.000Z",
+      "event": "Invoice uploaded",
+      "detail": "INV-2026-0014 · PDF received",
+      "kind": "neutral"
+    }
+  ],
+  "settings": {
+    "workspaceName": "AEGIS",
+    "environment": "Production-ready local deployment"
+  }
+}
