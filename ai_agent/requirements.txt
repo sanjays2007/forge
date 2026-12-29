@@ -1,0 +1,23 @@
+# AEGIS invoice-processing AI agent - Python dependencies
+# Install with: python -m pip install -r ai_agent/requirements.txt
+#
+# pypdf        - PDF text extraction and reading embedded page images.
+# Pillow       - decoding PNG/JPG input and preparing images for OCR.
+# rapidocr-onnxruntime - pretrained OCR model (detection + recognition) that
+#               runs on CPU through ONNX Runtime. This is the ML component.
+# fastapi      - HTTP service interface for the backend integration.
+# uvicorn      - ASGI server that runs the FastAPI app.
+# python-multipart - multipart file upload parsing for FastAPI.
+# onnxruntime  - inference runtime used by rapidocr-onnxruntime.
+# numpy        - numeric arrays passed to the OCR model.
+# Optional:
+# pytesseract  - alternative OCR client; also needs the Tesseract binary on PATH.
+pypdf>=5.0
+pillow>=10.0
+rapidocr-onnxruntime>=1.2
+onnxruntime>=1.17
+numpy>=1.26
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+pytesseract>=0.3.10
