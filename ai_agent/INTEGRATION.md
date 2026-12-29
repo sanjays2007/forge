@@ -13,6 +13,8 @@ Check: `GET http://127.0.0.1:8790/health` returns
 `{"ok": true, "service": "aegis-ai-agent", "ocr_engine": "rapidocr"}`.
 
 Only CPU is needed. First OCR call can take a few seconds while models load.
+OCR and extraction run in a worker thread, so a slow document does not block
+other requests.
 
 ## Call the agent (backend)
 
@@ -70,3 +72,12 @@ fill them yourself.
 
 See `README.md` sections "Overall status", "Warning codes", and
 "Error codes". The agent never approves or executes a payment.
+
+## Open item for the frontend team (not fixed in the AI/ML branch)
+
+Stored XSS risk in the invoice list. `app.js` `hydrate()` builds invoice rows
+with `insertAdjacentHTML` and inserts `i.supplier` without escaping. Supplier
+text now comes from an uploaded document, which is untrusted. A crafted
+invoice could run script in the list page. The invoice detail page uses
+`textContent` and is not affected. Fix belongs to the frontend owner: escape
+the values or build the rows with `textContent`. No AI/ML change is needed.

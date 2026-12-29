@@ -58,6 +58,8 @@ def parse_amount(raw: str) -> dict:
 
     Returns {"value": float|None, "currency": str|None, "ambiguous": bool}.
     Decimal comma (e.g. "25.000,00") is not guessed: it is reported ambiguous.
+    A number with extra words around it (e.g. "2 items") is not an amount and
+    gives value None.
     """
     if not raw:
         return {"value": None, "currency": None, "ambiguous": False}
@@ -70,12 +72,26 @@ def parse_amount(raw: str) -> dict:
     match = _AMOUNT_RE.search(text)
     if not match:
         return {"value": None, "currency": None, "ambiguous": False}
+
+    currency_token = match.group("currency") or _first_currency(text)
+    currency = currency_code(currency_token)
+
+    # Only a currency token (or the word "only") may sit next to the number.
+    # This stops counts like "Total: 2 items" from becoming an amount.
+    leading = text[: match.start()].strip()
+    trailing = text[match.end() :].strip()
+    if leading and currency_code(_first_currency(leading)) is None:
+        return {"value": None, "currency": currency, "ambiguous": False}
+    if trailing and not re.fullmatch(
+        r"₹|\$|€|£|(?:INR|USD|EUR|GBP|Rs\.?)\.?|only", trailing, re.IGNORECASE
+    ):
+        return {"value": None, "currency": currency, "ambiguous": False}
+
     number_text = match.group("number").replace(",", "").replace(" ", "")
     try:
         value = round(float(number_text), 2)
     except ValueError:
-        return {"value": None, "currency": currency_code(match.group("currency")), "ambiguous": False}
-    currency = currency_code(match.group("currency")) or currency_code(_first_currency(text))
+        return {"value": None, "currency": currency, "ambiguous": False}
     return {"value": value, "currency": currency, "ambiguous": False}
 
 

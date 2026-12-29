@@ -96,10 +96,13 @@ def _scan(lines: list[TextLine]) -> list[tuple[str, Optional[float]]]:
                 if value:
                     found[field_name].append((value, line.confidence))
                 break
-        if not found["supplier"]:
-            match = _FROM_LINE.match(text)
-            if match:
-                found["supplier"].append((_clean(match.group("value")), line.confidence))
+        # Collect every "From:" line so different values are reported as a
+        # conflict instead of keeping only the first one.
+        match = _FROM_LINE.match(text)
+        if match:
+            value = _clean(match.group("value"))
+            if value:
+                found["supplier"].append((value, line.confidence))
     return found  # type: ignore[return-value]
 
 

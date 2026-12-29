@@ -18,6 +18,7 @@ import os
 
 from fastapi import FastAPI, File, Form, UploadFile
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 
 from . import __version__
 from .agent import process_invoice
@@ -45,7 +46,10 @@ async def extract(
     # Read at most MAX_FILE_BYTES + 1 to detect oversize input without loading
     # unbounded data into memory.
     data = await file.read(MAX_FILE_BYTES + 1)
-    response = process_invoice(
+    # OCR and extraction are CPU-bound and synchronous. Run them in a worker
+    # thread so one slow document does not block other API requests.
+    response = await run_in_threadpool(
+        process_invoice,
         file.filename,
         data,
         expected_beneficiary=expected_beneficiary or None,

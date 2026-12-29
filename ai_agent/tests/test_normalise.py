@@ -34,6 +34,27 @@ def test_amount_decimal_comma_is_ambiguous():
     assert result["ambiguous"] is True
 
 
+def test_count_text_is_not_an_amount():
+    assert parse_amount("2 items")["value"] is None
+    assert parse_amount("2 items")["ambiguous"] is False
+    assert parse_amount("Qty 5 x 100 INR")["value"] is None
+
+
+def test_valid_amount_formats_are_preserved():
+    assert parse_amount("INR 25,000.00")["value"] == 25000.0
+    assert parse_amount("₹1,250")["value"] == 1250.0
+    assert parse_amount("25,000.00 INR") == {"value": 25000.0, "currency": "INR", "ambiguous": False}
+    assert parse_amount("INR 25,000 only")["value"] == 25000.0
+    assert parse_amount("2")["value"] == 2.0
+
+
+def test_trailing_words_keep_currency_but_drop_amount():
+    result = parse_amount("INR 2 items")
+    assert result["value"] is None
+    assert result["currency"] == "INR"
+    assert result["ambiguous"] is False
+
+
 def test_names_match_ignores_case_and_punctuation():
     assert names_match("ABC Suppliers Pvt Ltd", "abc suppliers pvt. ltd.")
     assert not names_match("ABC Suppliers Pvt Ltd", "Global Trade Services LLC")

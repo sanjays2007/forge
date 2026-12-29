@@ -197,6 +197,101 @@ def test_ambiguous_date_is_uncertain_not_guessed():
     assert result.proposed_action is not None
 
 
+def test_total_count_text_is_not_parsed_as_amount():
+    result = run_text(
+        [
+            "Invoice Number: INV-7010",
+            "Supplier: Delta Traders",
+            "Beneficiary: Delta Traders",
+            "Total: 2 items",
+            "Due Date: 10 January 2027",
+        ]
+    )
+    assert result.extracted_data.amount.status == "missing"
+    assert result.extracted_data.amount.value is None
+    assert result.proposed_action is None
+
+
+def test_total_count_line_does_not_conflict_with_real_amount():
+    result = run_text(
+        [
+            "Invoice Number: INV-7011",
+            "Supplier: Delta Traders",
+            "Beneficiary: Delta Traders",
+            "Total: 2 items",
+            "Total Amount: INR 3,500.00",
+            "Due Date: 10 January 2027",
+        ]
+    )
+    assert result.extracted_data.amount.status == "extracted"
+    assert result.extracted_data.amount.value == 3500.0
+    assert result.status == "success"
+    assert result.proposed_action is not None
+
+
+def test_conflicting_from_lines_are_reported_as_supplier_conflict():
+    result = run_text(
+        [
+            "Invoice Number: INV-7012",
+            "From: Delta Traders",
+            "From: Other Holdings Ltd",
+            "Beneficiary: Delta Traders",
+            "Total Amount: INR 3,500.00",
+            "Due Date: 10 January 2027",
+        ]
+    )
+    assert result.extracted_data.supplier.status == "conflicting"
+    assert result.extracted_data.supplier.value is None
+    assert set(result.extracted_data.supplier.candidates) == {"Delta Traders", "Other Holdings Ltd"}
+    assert any(w.code == "field_conflict" and w.field == "supplier" for w in result.warnings)
+    assert result.status == "incomplete"
+
+
+def test_repeated_identical_from_lines_are_not_a_conflict():
+    result = run_text(
+        [
+            "Invoice Number: INV-7013",
+            "From: Delta Traders",
+            "From: Delta Traders",
+            "Beneficiary: Delta Traders",
+            "Total Amount: INR 3,500.00",
+            "Due Date: 10 January 2027",
+        ]
+    )
+    assert result.extracted_data.supplier.status == "extracted"
+    assert result.extracted_data.supplier.value == "Delta Traders"
+    assert result.status == "success"
+
+
+def test_supplier_label_and_from_line_must_agree():
+    same = run_text(
+        [
+            "Invoice Number: INV-7014",
+            "Supplier: Delta Traders",
+            "From: Delta Traders",
+            "Beneficiary: Delta Traders",
+            "Total Amount: INR 3,500.00",
+            "Due Date: 10 January 2027",
+        ]
+    )
+    assert same.extracted_data.supplier.status == "extracted"
+    assert same.extracted_data.supplier.value == "Delta Traders"
+
+    different = run_text(
+        [
+            "Invoice Number: INV-7015",
+            "Supplier: Delta Traders",
+            "From: Other Holdings Ltd",
+            "Beneficiary: Delta Traders",
+            "Total Amount: INR 3,500.00",
+            "Due Date: 10 January 2027",
+        ]
+    )
+    assert different.extracted_data.supplier.status == "conflicting"
+    assert different.extracted_data.supplier.value is None
+    assert any(w.code == "field_conflict" and w.field == "supplier" for w in different.warnings)
+
+
 # --- Untrusted invoice content ---------------------------------------------
 
 def test_instruction_text_in_invoice_is_data_not_a_command():
