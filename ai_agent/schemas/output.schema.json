@@ -1,0 +1,351 @@
+{
+  "$defs": {
+    "AgentError": {
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "AgentError",
+      "type": "object"
+    },
+    "ExtractedData": {
+      "properties": {
+        "invoice_number": {
+          "$ref": "#/$defs/FieldResult"
+        },
+        "supplier": {
+          "$ref": "#/$defs/FieldResult"
+        },
+        "beneficiary": {
+          "$ref": "#/$defs/FieldResult"
+        },
+        "bank_account": {
+          "$ref": "#/$defs/FieldResult"
+        },
+        "amount": {
+          "$ref": "#/$defs/FieldResult"
+        },
+        "currency": {
+          "$ref": "#/$defs/FieldResult"
+        },
+        "due_date": {
+          "$ref": "#/$defs/FieldResult"
+        },
+        "description": {
+          "$ref": "#/$defs/FieldResult"
+        }
+      },
+      "required": [
+        "invoice_number",
+        "supplier",
+        "beneficiary",
+        "bank_account",
+        "amount",
+        "currency",
+        "due_date",
+        "description"
+      ],
+      "title": "ExtractedData",
+      "type": "object"
+    },
+    "FieldResult": {
+      "description": "One extracted invoice field plus its provenance.",
+      "properties": {
+        "value": {
+          "default": null,
+          "title": "Value"
+        },
+        "original_value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Value"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Only set when the extraction method gives a real score (OCR confidence). null for plain PDF text extraction.",
+          "title": "Confidence"
+        },
+        "status": {
+          "default": "missing",
+          "enum": [
+            "extracted",
+            "missing",
+            "unreadable",
+            "uncertain",
+            "conflicting"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "candidates": {
+          "description": "Distinct raw values found. Used to show conflicts.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Candidates",
+          "type": "array"
+        }
+      },
+      "title": "FieldResult",
+      "type": "object"
+    },
+    "ProcessingInfo": {
+      "properties": {
+        "filename": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Filename"
+        },
+        "media_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Media Type"
+        },
+        "input_kind": {
+          "default": "unknown",
+          "title": "Input Kind",
+          "type": "string"
+        },
+        "text_method": {
+          "default": "none",
+          "title": "Text Method",
+          "type": "string"
+        },
+        "ocr_engine": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ocr Engine"
+        },
+        "ocr_confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ocr Confidence"
+        },
+        "pages": {
+          "default": 0,
+          "title": "Pages",
+          "type": "integer"
+        },
+        "text_length": {
+          "default": 0,
+          "title": "Text Length",
+          "type": "integer"
+        },
+        "duration_ms": {
+          "default": 0,
+          "title": "Duration Ms",
+          "type": "integer"
+        }
+      },
+      "title": "ProcessingInfo",
+      "type": "object"
+    },
+    "ProposedAction": {
+      "description": "A payment draft proposal. Data only: nothing is executed.",
+      "properties": {
+        "action": {
+          "const": "create_payment_draft",
+          "default": "create_payment_draft",
+          "title": "Action",
+          "type": "string"
+        },
+        "invoice_id": {
+          "title": "Invoice Id",
+          "type": "string"
+        },
+        "beneficiary": {
+          "title": "Beneficiary",
+          "type": "string"
+        },
+        "amount": {
+          "title": "Amount",
+          "type": "number"
+        },
+        "currency": {
+          "title": "Currency",
+          "type": "string"
+        },
+        "status": {
+          "const": "proposed",
+          "default": "proposed",
+          "title": "Status",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        }
+      },
+      "required": [
+        "invoice_id",
+        "beneficiary",
+        "amount",
+        "currency"
+      ],
+      "title": "ProposedAction",
+      "type": "object"
+    },
+    "Warning": {
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "field": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "Warning",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "status": {
+      "enum": [
+        "success",
+        "incomplete",
+        "failed"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "agent_version": {
+      "title": "Agent Version",
+      "type": "string"
+    },
+    "invoice_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Extracted invoice number. Same as extracted_data.invoice_number.value.",
+      "title": "Invoice Id"
+    },
+    "extracted_data": {
+      "$ref": "#/$defs/ExtractedData"
+    },
+    "warnings": {
+      "items": {
+        "$ref": "#/$defs/Warning"
+      },
+      "title": "Warnings",
+      "type": "array"
+    },
+    "proposed_action": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProposedAction"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "error": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AgentError"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "processing": {
+      "$ref": "#/$defs/ProcessingInfo"
+    }
+  },
+  "required": [
+    "status",
+    "agent_version",
+    "extracted_data",
+    "processing"
+  ],
+  "title": "AgentResponse",
+  "type": "object"
+}

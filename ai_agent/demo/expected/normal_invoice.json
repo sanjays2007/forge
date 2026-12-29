@@ -1,0 +1,101 @@
+{
+  "status": "success",
+  "agent_version": "1.0.0",
+  "invoice_id": "INV-2026-1001",
+  "extracted_data": {
+    "invoice_number": {
+      "value": "INV-2026-1001",
+      "original_value": "INV-2026-1001",
+      "confidence": null,
+      "status": "extracted",
+      "candidates": [
+        "INV-2026-1001"
+      ]
+    },
+    "supplier": {
+      "value": "ABC Suppliers Pvt Ltd",
+      "original_value": "ABC Suppliers Pvt Ltd",
+      "confidence": null,
+      "status": "extracted",
+      "candidates": [
+        "ABC Suppliers Pvt Ltd"
+      ]
+    },
+    "beneficiary": {
+      "value": "ABC Suppliers Pvt Ltd",
+      "original_value": "ABC Suppliers Pvt Ltd",
+      "confidence": null,
+      "status": "extracted",
+      "candidates": [
+        "ABC Suppliers Pvt Ltd"
+      ]
+    },
+    "bank_account": {
+      "value": "0000-1111-2222 (simulated)",
+      "original_value": "0000-1111-2222 (simulated)",
+      "confidence": null,
+      "status": "extracted",
+      "candidates": [
+        "0000-1111-2222 (simulated)"
+      ]
+    },
+    "amount": {
+      "value": 25000.0,
+      "original_value": "INR 25,000.00",
+      "confidence": null,
+      "status": "extracted",
+      "candidates": [
+        "INR 25,000.00"
+      ]
+    },
+    "currency": {
+      "value": "INR",
+      "original_value": "INR",
+      "confidence": null,
+      "status": "extracted",
+      "candidates": [
+        "INR 25,000.00"
+      ]
+    },
+    "due_date": {
+      "value": "2026-12-30",
+      "original_value": "30 December 2026",
+      "confidence": null,
+      "status": "extracted",
+      "candidates": [
+        "30 December 2026"
+      ]
+    },
+    "description": {
+      "value": "Office supplies",
+      "original_value": "Office supplies",
+      "confidence": null,
+      "status": "extracted",
+      "candidates": [
+        "Office supplies"
+      ]
+    }
+  },
+  "warnings": [],
+  "proposed_action": {
+    "action": "create_payment_draft",
+    "invoice_id": "INV-2026-DEMO-01",
+    "beneficiary": "ABC Suppliers Pvt Ltd",
+    "amount": 25000.0,
+    "currency": "INR",
+    "status": "proposed",
+    "description": "Office supplies"
+  },
+  "error": null,
+  "processing": {
+    "filename": "normal_invoice.pdf",
+    "media_type": "application/pdf",
+    "input_kind": "pdf_text",
+    "text_method": "pdf_text",
+    "ocr_engine": null,
+    "ocr_confidence": null,
+    "pages": 1,
+    "text_length": 302,
+    "duration_ms": 0
+  }
+}

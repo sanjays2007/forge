@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aegis.local/schemas/ai-agent-input.schema.json",
+  "title": "AEGIS AI agent input",
+  "description": "Input accepted by the HTTP service POST /extract. The CLI accepts the same values as arguments.",
+  "type": "object",
+  "required": [
+    "file"
+  ],
+  "properties": {
+    "file": {
+      "description": "Multipart file part named 'file'. Supported formats: PDF, PNG, JPG. Maximum size 10 MB. File content is untrusted data.",
+      "type": "string",
+      "contentMediaType": "application/octet-stream"
+    },
+    "expected_beneficiary": {
+      "type": "string",
+      "description": "Optional reference beneficiary (for example from the AEGIS security workstream). Used only to report a mismatch warning. The extracted beneficiary is never replaced."
+    },
+    "invoice_id": {
+      "type": "string",
+      "description": "Optional application invoice record ID (for example INV-2026-0019). Used as proposed_action.invoice_id. Defaults to the extracted invoice number."
+    }
+  }
+}

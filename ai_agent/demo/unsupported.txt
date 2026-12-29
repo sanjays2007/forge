@@ -1,0 +1,2 @@
+Invoice Number: INV-2026-9999
+Total Amount: INR 100.00

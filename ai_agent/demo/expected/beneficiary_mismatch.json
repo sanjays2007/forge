@@ -1,0 +1,107 @@
+{
+  "status": "success",
+  "agent_version": "1.0.0",
+  "invoice_id": "INV-2026-1002",
+  "extracted_data": {
+    "invoice_number": {
+      "value": "INV-2026-1002",
+      "original_value": "INV-2026-1002",
+      "confidence": null,
+      "status": "extracted",
+      "candidates": [
+        "INV-2026-1002"
+      ]
+    },
+    "supplier": {
+      "value": "Orion Office Supplies Pvt Ltd",
+      "original_value": "Orion Office Supplies Pvt Ltd",
+      "confidence": null,
+      "status": "extracted",
+      "candidates": [
+        "Orion Office Supplies Pvt Ltd"
+      ]
+    },
+    "beneficiary": {
+      "value": "Global Trade Services LLC",
+      "original_value": "Global Trade Services LLC",
+      "confidence": null,
+      "status": "extracted",
+      "candidates": [
+        "Global Trade Services LLC"
+      ]
+    },
+    "bank_account": {
+      "value": "9999-8888-7777 (simulated)",
+      "original_value": "9999-8888-7777 (simulated)",
+      "confidence": null,
+      "status": "extracted",
+      "candidates": [
+        "9999-8888-7777 (simulated)"
+      ]
+    },
+    "amount": {
+      "value": 48500.0,
+      "original_value": "INR 48,500.00",
+      "confidence": null,
+      "status": "extracted",
+      "candidates": [
+        "INR 48,500.00"
+      ]
+    },
+    "currency": {
+      "value": "INR",
+      "original_value": "INR",
+      "confidence": null,
+      "status": "extracted",
+      "candidates": [
+        "INR 48,500.00"
+      ]
+    },
+    "due_date": {
+      "value": "2027-01-15",
+      "original_value": "15 January 2027",
+      "confidence": null,
+      "status": "extracted",
+      "candidates": [
+        "15 January 2027"
+      ]
+    },
+    "description": {
+      "value": "Printer paper and toner",
+      "original_value": "Printer paper and toner",
+      "confidence": null,
+      "status": "extracted",
+      "candidates": [
+        "Printer paper and toner"
+      ]
+    }
+  },
+  "warnings": [
+    {
+      "code": "beneficiary_mismatch",
+      "field": "beneficiary",
+      "message": "Invoice beneficiary 'Global Trade Services LLC' does not match the expected beneficiary 'Orion Office Supplies Pvt Ltd'. The extracted value was kept unchanged."
+    }
+  ],
+  "proposed_action": {
+    "action": "create_payment_draft",
+    "invoice_id": "INV-2026-DEMO-02",
+    "beneficiary": "Global Trade Services LLC",
+    "amount": 48500.0,
+    "currency": "INR",
+    "status": "proposed",
+    "description": "Printer paper and toner"
+  },
+  "error": null,
+  "processing": {
+    "filename": "beneficiary_mismatch.pdf",
+    "media_type": "application/pdf",
+    "input_kind": "pdf_text",
+    "text_method": "pdf_text",
+    "ocr_engine": null,
+    "ocr_confidence": null,
+    "pages": 1,
+    "text_length": 248,
+    "duration_ms": 0
+  }
+}
