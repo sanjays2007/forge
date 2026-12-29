@@ -33,7 +33,67 @@ if (!fs.existsSync(storeFile)) fs.writeFileSync(storeFile, JSON.stringify(seed, 
 const readStore=()=>JSON.parse(fs.readFileSync(storeFile,'utf8')); const writeStore=data=>fs.writeFileSync(storeFile,JSON.stringify(data,null,2)); const now=()=>new Date().toISOString();
 const publicUser=user=>user&&({id:user.id,email:user.email,name:user.name}); const tokenFor=user=>jwt.sign({sub:user.id,email:user.email},secret,{expiresIn:'12h'});
 const recordActivity=(store,event,detail,kind='neutral')=>{store.activities.unshift({time:now(),event,detail,kind});store.activities=store.activities.slice(0,100)};
-function processInvoice(id){setTimeout(()=>{const store=readStore();const invoice=store.invoices.find(x=>x.id===id);if(!invoice)return;invoice.status='Processing';invoice.updatedAt=now();recordActivity(store,'Agent processing started',`${id} · extraction running`,'pending');writeStore(store);setTimeout(()=>{const next=readStore();const item=next.invoices.find(x=>x.id===id);if(!item)return;item.status='Processed';item.confidence='94%';item.amount=item.amount||'Not available';item.beneficiary=item.beneficiary||item.supplier;item.warnings=item.warnings||[];item.updatedAt=now();recordActivity(next,'Extraction completed',`${id} · ${item.confidence} confidence`,'success');writeStore(next)},1500)},400)}
+// --- AI/ML invoice agent integration (ai_agent service) ---
+const aiAgentUrl=process.env.AI_AGENT_URL||'http://127.0.0.1:8790';
+const aiAgentTimeoutMs=Number(process.env.AI_AGENT_TIMEOUT_MS||30000);
+const mimeFor=name=>({'.pdf':'application/pdf','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg'})[path.extname(name||'').toLowerCase()]||'application/octet-stream';
+function applyAgentResult(store,invoice,result,failure){
+  const fields=(result&&result.extracted_data)||{};
+  const val=name=>fields[name]&&fields[name].status==='extracted'?fields[name].value:null;
+  const original=name=>fields[name]&&fields[name].status==='extracted'?(fields[name].original_value??String(fields[name].value)):null;
+  // Never invent values: missing or conflicting agent fields stay empty.
+  invoice.supplier=val('supplier')??'Not extracted';
+  invoice.beneficiary=val('beneficiary');
+  invoice.amount=original('amount');
+  invoice.currency=val('currency');
+  invoice.due=original('due_date');
+  invoice.updatedAt=now();
+  if(!result||result.status==='failed'){
+    const error=failure?{code:'agent_unreachable',message:failure.message}:((result&&result.error)||{code:'agent_failed',message:'The AI agent did not return a result.'});
+    invoice.status='Failed';
+    invoice.agent_status='failed';
+    invoice.confidence='—';
+    invoice.proposed_action=null;
+    invoice.extracted_data=result?result.extracted_data:null;
+    invoice.agent_result=result||null;
+    invoice.agent_error=error;
+    invoice.warnings=[...(result&&result.warnings?result.warnings.map(w=>w.message):[]),`${error.code}: ${error.message}`];
+    recordActivity(store,'Processing failed',`${invoice.id} · ${error.code}`,'error');
+    return;
+  }
+  invoice.status=result.status==='success'?'Processed':'Needs review';
+  invoice.agent_status=result.status;
+  invoice.agent_error=null;
+  invoice.confidence=result.processing&&result.processing.ocr_confidence!=null?`${Math.round(result.processing.ocr_confidence*100)}%`:'Not scored';
+  invoice.warnings=(result.warnings||[]).map(w=>w.message);
+  invoice.proposed_action=result.proposed_action||null;
+  invoice.extracted_data=result.extracted_data;
+  invoice.agent_result=result;
+  recordActivity(store,result.status==='success'?'Extraction completed':'Review required',`${invoice.id} · ${invoice.warnings.length?invoice.warnings.length+' warning(s)':'no warnings'}`);
+}
+async function processInvoice(id){
+  const start=readStore();const current=start.invoices.find(x=>x.id===id);if(!current)return;
+  current.status='Processing';current.warnings=[];current.agent_error=null;current.updatedAt=now();
+  recordActivity(start,'Agent processing started',`${id} · extraction running`,'pending');writeStore(start);
+  let result=null,failure=null;
+  try{
+    if(!current.filePath)throw new Error('No stored file is linked to this invoice.');
+    const buffer=await fs.promises.readFile(path.join(uploadDir,current.filePath));
+    const form=new FormData();
+    form.append('file',new Blob([buffer],{type:mimeFor(current.filename)}),current.filename||'invoice');
+    form.append('invoice_id',id);
+    if(process.env.AI_EXPECTED_BENEFICIARY)form.append('expected_beneficiary',process.env.AI_EXPECTED_BENEFICIARY);
+    const response=await fetch(`${aiAgentUrl}/extract`,{method:'POST',body:form,signal:AbortSignal.timeout(aiAgentTimeoutMs)});
+    const payload=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(payload.error&&payload.error.message?payload.error.message:`AI agent responded with HTTP ${response.status}.`);
+    result=payload;
+  }catch(error){
+    failure=error&&error.name==='TimeoutError'?new Error(`AI agent did not respond within ${aiAgentTimeoutMs} ms.`):error;
+  }
+  const store=readStore();const invoice=store.invoices.find(x=>x.id===id);if(!invoice)return;
+  applyAgentResult(store,invoice,result,failure);
+  writeStore(store);
+}
 const app=express();app.disable('x-powered-by');app.use(helmet({contentSecurityPolicy:false}));app.use(cors({origin:true,credentials:true}));app.use(express.json({limit:'1mb'}));
 app.use((req,res,next)=>{res.cookie=(name,value,options={})=>{const parts=[`${name}=${encodeURIComponent(value)}`,'Path=/','HttpOnly','SameSite=Lax'];if(options.maxAge)parts.push(`Max-Age=${Math.floor(options.maxAge/1000)}`);res.setHeader('Set-Cookie',parts.join('; '))};req.cookies=Object.fromEntries((req.headers.cookie||'').split(';').filter(Boolean).map(x=>{const i=x.indexOf('=');return[x.slice(0,i).trim(),decodeURIComponent(x.slice(i+1))]}));next()});
 const upload=multer({storage:multer.diskStorage({destination:uploadDir,filename:(req,file,cb)=>cb(null,`${crypto.randomUUID()}${path.extname(file.originalname).toLowerCase()}`)}),limits:{fileSize:10*1024*1024},fileFilter:(req,file,cb)=>cb(null,['application/pdf','image/png','image/jpeg'].includes(file.mimetype))});
